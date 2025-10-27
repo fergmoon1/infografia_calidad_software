@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía: Fundamentos de la Calidad del Software</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        /* Global box sizing and prevent horizontal scrollbars */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            width: 100%;
+            overflow-x: hidden; /* hide any horizontal scrollbar */
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Ensure media elements and canvases scale responsively */
+        img, video, canvas { max-width: 100%; height: auto; display: block; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+            color: #2d3748;
+        }
+
+        /* Make the main container use more lateral space (wider) */
+        .container {
+            max-width: 95vw; /* occupy most of the viewport width */
+            padding-left: 1rem;
+            padding-right: 1rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Charts should adapt to available width */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            max-height: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 350px; }
+        }
+
+        .flow-arrow {
+            font-size: 2rem;
+            color: #a0aec0;
+            line-height: 1;
+        }
+
+        /* Allow flow boxes to shrink so they don't force horizontal scroll */
+        .flow-box {
+            background-color: #ffffff;
+            border: 2px solid #00CFFF;
+            color: #004FFF;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            flex: 1 1 auto;
+            min-width: 0; /* allow shrinking */
+        }
+
+        .quadrant-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 1px;
+            background-color: #cbd5e0;
+            border: 1px solid #cbd5e0;
+            overflow: hidden;
+            border-radius: 0.5rem;
+        }
+
+        .quadrant { background-color: #ffffff; padding: 1rem; }
+
+        /* Bug nodes should not force width beyond container */
+        .bug-node, .bug-node-alt, .bug-node-done {
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 600;
+            text-align: center;
+            min-width: 0; /* allow shrinking */
+        }
+        .bug-node { background-color: #e6fffa; border: 1px solid #38b2ac; color: #234e52; }
+        .bug-node-alt { background-color: #fff5f5; border: 1px solid #e53e3e; color: #742a2a; }
+        .bug-node-done { background-color: #f0fff4; border: 1px solid #38a169; color: #22543d; }
+
+        /* Override utility class that enabled horizontal auto scroll in some sections
+           Convert it to visible overflow and allow wrapping so nothing forces the page wide */
+        .overflow-x-auto { overflow-x: visible !important; }
+
+        /* Ensure flex items can wrap instead of causing overflow */
+        .flex { min-width: 0; }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-7xl">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#004FFF] to-[#00CFFF]">
+                Fundamentos de la Calidad del Software
+            </h1>
+            <p class="text-xl text-gray-600 mt-4 max-w-3xl mx-auto">
+                Una infografía visual sobre los modelos, estándares y prácticas que definen el desarrollo de software robusto y fiable.
+            </p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- I. EL CONTEXTO DE LA CALIDAD -->
+            <section class="lg:col-span-2 bg-white rounded-lg shadow-xl p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-[#004FFF] mb-4">I. El Contexto de la Calidad y el Costo de los Defectos</h2>
+                <p class="text-gray-700 mb-6">
+                    El Aseguramiento de la Calidad (SQA) busca detectar problemas lo antes posible. La gráfica muestra que el costo de corregir un defecto se multiplica exponencialmente mientras más tarde se descubre, siendo la fase de Producción la más costosa.
+                </p>
+                <div class="chart-container h-[300px] md:h-[400px] max-h-[450px] mx-auto">
+                    <canvas id="costoDefectosChart"></canvas>
+                </div>
+            </section>
+
+            <!-- II. MODELOS DE PROCESO -->
+            <section class="lg:col-span-2">
+                <h2 class="text-2xl font-bold text-[#004FFF] mb-4">II. Modelos de Proceso: Tradicional vs. Ágil</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Modelo Tradicional: Cascada</h3>
+                        <p class="text-gray-700 mb-6">
+                            Un proceso lineal y secuencial. Cada fase debe completarse totalmente antes de iniciar la siguiente. Es un modelo bloqueante, donde el resultado de una fase es el insumo de la próxima.
+                        </p>
+                        <div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:items-center md:space-x-2 overflow-x-auto p-2">
+                            <div class="flow-box">Análisis</div>
+                            <div class="flow-arrow transform md:rotate-0 rotate-90 mx-auto md:mx-0">&darr;</div>
+                            <div class="flow-box">Diseño</div>
+                            <div class="flow-arrow transform md:rotate-0 rotate-90 mx-auto md:mx-0">&darr;</div>
+                            <div class="flow-box">Implementación</div>
+                            <div class="flow-arrow transform md:rotate-0 rotate-90 mx-auto md:mx-0">&darr;</div>
+                            <div class="flow-box">Verificación</div>
+                            <div class="flow-arrow transform md:rotate-0 rotate-90 mx-auto md:mx-0">&darr;</div>
+                            <div class="flow-box">Mantenimiento</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Marco Ágil: SCRUM</h3>
+                        <p class="text-gray-700 mb-6">
+                            Un marco de trabajo ágil basado en la transparencia, inspección y adaptación. El trabajo se divide en "Sprints" (1-4 semanas) para entregar valor de forma incremental.
+                        </p>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-3 gap-2 text-center">
+                                <div class="bg-blue-100 border border-blue-300 p-3 rounded-lg">
+                                    <h4 class="font-bold text-blue-800">Product Owner</h4>
+                                    <p class="text-sm text-blue-700">Maximiza valor</p>
+                                </div>
+                                <div class="bg-blue-100 border border-blue-300 p-3 rounded-lg">
+                                    <h4 class="font-bold text-blue-800">Scrum Master</h4>
+                                    <p class="text-sm text-blue-700">Facilita el proceso</p>
+                                </div>
+                                <div class="bg-blue-100 border border-blue-300 p-3 rounded-lg">
+                                    <h4 class="font-bold text-blue-800">Equipo</h4>
+                                    <p class="text-sm text-blue-700">Construye el producto</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-around p-2 bg-gray-50 rounded-lg">
+                                <span class="font-semibold text-gray-700 text-sm md:text-base">Product Backlog</span>
+                                <span class="flow-arrow text-gray-400">&rarr;</span>
+                                <span class="flow-box !bg-[#FFC700] !border-[#FFC700] !text-black p-2 text-sm">Sprint</span>
+                                <span class="flow-arrow text-gray-400">&rarr;</span>
+                                <span class="font-semibold text-gray-700 text-sm md:text-base">Producto Finalizado</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- III. EVOLUCIÓN DE LA CALIDAD (AUTOMATIZACIÓN y DEVOPS) -->
+            <section class="lg:col-span-2">
+                <h2 class="text-2xl font-bold text-[#004FFF] mb-4">III. Evolución de la Calidad (Automatización y DevOps)</h2>
+                <p class="text-gray-700 mb-6">
+                    La calidad moderna se basa en la velocidad y la estabilidad. La automatización de pruebas es el motor de esta evolución, y las Métricas DORA definen el rendimiento de los equipos de élite en entornos de Despliegue Continuo (CD).
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">A. Tendencia en Automatización de Pruebas</h3>
+                        <p class="text-gray-700 mb-4 text-sm">
+                            El promedio de pruebas automatizadas se incrementó significativamente entre 2015 y 2020, reflejando el compromiso de la industria con la eficiencia y el ahorro de costos a largo plazo.
+                        </p>
+                        <div class="chart-container h-[200px] max-h-[250px] mx-auto">
+                            <canvas id="automationTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">B. Las 4 Métricas Clave (DORA)</h3>
+                        <p class="text-gray-700 mb-4 text-sm">
+                            Estas métricas miden la velocidad y la estabilidad de la entrega de software. Los equipos de élite logran alta frecuencia, bajo tiempo de entrega y alta estabilidad (baja tasa de fallos y recuperación rápida).
+                        </p>
+                        <div class="chart-container h-[200px] max-h-[250px] mx-auto">
+                            <canvas id="doraChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- IV. ESTÁNDARES Y MADUREZ -->
+            <section class="lg:col-span-2">
+                <h2 class="text-2xl font-bold text-[#004FFF] mb-4">IV. Estándares y Madurez del Proceso</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Estándar de Madurez: CMMI</h3>
+                        <p class="text-gray-700 mb-6">
+                            El Modelo de Madurez de Capacidades (CMMI) audita y mejora los procesos. Se estructura en 5 niveles de madurez, desde un estado reactivo (Inicial) hasta uno de optimización continua.
+                        </p>
+                        <div class="chart-container h-[350px] max-h-[400px] mx-auto">
+                            <canvas id="cmmiChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Modelo de Calidad: ISO/IEC 9126</h3>
+                        <p class="text-gray-700 mb-6">
+                            La norma ISO/IEC 9126 define 6 características fundamentales para evaluar la calidad del producto de software, proporcionando un lenguaje común para el aseguramiento.
+                        </p>
+                        <div class="chart-container h-[350px] max-h-[400px] mx-auto">
+                            <canvas id="isoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- V. PRUEBAS ÁGILES Y GESTIÓN DE INCIDENCIAS -->
+            <section class="lg:col-span-2">
+                <h2 class="text-2xl font-bold text-[#004FFF] mb-4">V. Pruebas Ágiles y Gestión de Incidencias</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8 md:col-span-2">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Cuadrantes de Pruebas Ágiles</h3>
+                        <p class="text-gray-700 mb-6">
+                            Clasificación que equilibra las pruebas orientadas al negocio y a la tecnología, distribuyéndose entre las que apoyan al equipo (Q1, Q2) y las que critican el producto (Q3, Q4).
+                        </p>
+                        <div class="grid grid-cols-1 lg:grid-cols-[auto,1fr,1fr] gap-2 items-center">
+                            <div class="hidden lg:block"></div>
+                            <div class="text-center font-bold text-gray-700">Apoyo al Equipo</div>
+                            <div class="text-center font-bold text-gray-700">Crítica al Producto</div>
+
+                            <div class="text-center font-bold text-gray-700 transform lg:rotate-0 rotate-90 my-4 lg:my-0">Enfrentadas al Negocio</div>
+                            <div class="quadrant border-t-2 border-l-2 border-[#00CFFF]">
+                                <h4 class="font-bold text-lg text-[#004FFF]">Q2 (Manual/Auto)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 mt-2">
+                                    <li>Pruebas Funcionales</li>
+                                    <li>Pruebas de Historias</li>
+                                </ul>
+                            </div>
+                            <div class="quadrant border-t-2 border-r-2 border-[#FF7F00]">
+                                <h4 class="font-bold text-lg text-[#FF7F00]">Q3 (Manual)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 mt-2">
+                                    <li>Pruebas Exploratorias</li>
+                                    <li>Pruebas de Usabilidad (UAT)</li>
+                                </ul>
+                            </div>
+
+                            <div class="text-center font-bold text-gray-700 transform lg:rotate-0 rotate-90 my-4 lg:my-0">Enfrentadas a la Tecnología</div>
+                            <div class="quadrant border-b-2 border-l-2 border-[#004FFF]">
+                                <h4 class="font-bold text-lg text-[#004FFF]">Q1 (Automatizadas)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 mt-2">
+                                    <li>Pruebas Unitarias</li>
+                                    <li>Pruebas de Componentes</li>
+                                </ul>
+                            </div>
+                            <div class="quadrant border-b-2 border-r-2 border-[#FF7F00]">
+                                <h4 class="font-bold text-lg text-[#FF7F00]">Q4 (Automatizadas)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 mt-2">
+                                    <li>Pruebas de Rendimiento / Estrés</li>
+                                    <li>Pruebas de Seguridad</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div class="bg-white rounded-lg shadow-xl p-6 md:p-8 md:col-span-2">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Ciclo de Vida de una Incidencia (Bug)</h3>
+                        <p class="text-gray-700 mb-6">
+                            El proceso estándar que sigue un error desde que es detectado y reportado por el tester hasta su corrección y cierre final por el equipo de desarrollo.
+                        </p>
+                        <div class="flex flex-col space-y-4 items-center overflow-x-auto p-4">
+                            <div class="bug-node bg-gray-200 border-gray-400 text-gray-700">Nueva</div>
+                            <div class="flow-arrow">&darr;</div>
+                            <div class="bug-node">Abierto</div>
+                            <div class="flow-arrow">&darr;</div>
+                            <div class="bug-node">Asignado</div>
+                            <div class="flex flex-row justify-center space-x-4 w-full max-w-lg">
+                                <div class="flex flex-col items-center">
+                                    <div class="flow-arrow transform -rotate-90 scale-y-150">&rarr;</div>
+                                    <div class="bug-node-alt">Rechazado</div>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="flow-arrow">&darr;</div>
+                                    <div class="bug-node !bg-yellow-100 !border-yellow-400 !text-yellow-800">Volver a Probar</div>
+                                </div>
+                                <div class="flex flex-col items-center">
+                                    <div class="flow-arrow transform rotate-90 scale-y-150">&larr;</div>
+                                    <div class="bug-node-alt !bg-orange-100 !border-orange-400 !text-orange-800">Diferido</div>
+                                </div>
+                            </div>
+                            <div class="flow-arrow">&darr;</div>
+                            <div class="bug-node-done">Verificado</div>
+                            <div class="flow-arrow">&darr;</div>
+                            <div class="bug-node-done !bg-gray-700 !border-gray-900 !text-white">Cerrado</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="text-center mt-12 py-6 border-t border-gray-300">
+            <p class="text-gray-600">Infografía generada basada en el material de Fundamentos de Calidad del Software y datos de la industria.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const chartColors = {
+                blue: '#004FFF',
+                lightBlue: '#00CFFF',
+                yellow: '#FFC700',
+                orange: '#FF7F00',
+                pink: '#FF007F',
+                gray: '#a0aec0',
+                red: '#FF007F'
+            };
+
+            const defaultTooltipCallback = {
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            title: function(tooltipItems) {
+                                const item = tooltipItems[0];
+                                let label = item.chart.data.labels[item.dataIndex];
+                                if (Array.isArray(label)) {
+                                    return label.join(' ');
+                                } else {
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            };
+
+            // 1. Costo de Defectos Chart
+            if (document.getElementById('costoDefectosChart')) {
+                const ctxCosto = document.getElementById('costoDefectosChart').getContext('2d');
+                new Chart(ctxCosto, {
+                    type: 'line',
+                    data: {
+                        labels: ['Requisitos', 'Análisis', 'Diseño', 'Codificación', 'Pruebas', 'Producción'],
+                        datasets: [{
+                            label: 'Costo de Corrección (Factor)',
+                            data: [1, 3, 5, 10, 40, 100],
+                            backgroundColor: 'rgba(255, 127, 0, 0.2)',
+                            borderColor: chartColors.orange,
+                            borderWidth: 3,
+                            pointBackgroundColor: chartColors.orange,
+                            pointRadius: 5,
+                            fill: true,
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Costo Relativo'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'Fase de Desarrollo'
+                                }
+                            }
+                        },
+                        plugins: defaultTooltipCallback.plugins
+                    }
+                });
+            }
+
+            // 2. CMMI Chart
+            if (document.getElementById('cmmiChart')) {
+                const ctxCMMI = document.getElementById('cmmiChart').getContext('2d');
+                new Chart(ctxCMMI, {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            '1. Inicial', 
+                            '2. Gestionado', 
+                            '3. Definido', 
+                            ['4. Gestionado', 'Cuantitativamente'], 
+                            '5. Optimización'
+                        ],
+                        datasets: [{
+                            label: 'Nivel de Madurez',
+                            data: [1, 2, 3, 4, 5],
+                            backgroundColor: [
+                                chartColors.gray,
+                                chartColors.blue,
+                                chartColors.lightBlue,
+                                chartColors.yellow,
+                                chartColors.orange
+                            ],
+                            borderColor: '#ffffff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            ...defaultTooltipCallback.plugins,
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 5.5
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 3. ISO Chart
+            if (document.getElementById('isoChart')) {
+                const ctxISO = document.getElementById('isoChart').getContext('2d');
+                new Chart(ctxISO, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Funcionalidad', 'Fiabilidad', 'Usabilidad', 'Eficiencia', 'Mantenibilidad', 'Portabilidad'],
+                        datasets: [{
+                            label: 'Nivel de Calidad (Ejemplo)',
+                            data: [5, 4, 5, 3, 4, 4],
+                            backgroundColor: 'rgba(0, 79, 255, 0.2)',
+                            borderColor: chartColors.blue,
+                            borderWidth: 2,
+                            pointBackgroundColor: chartColors.blue,
+                            pointRadius: 4
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: defaultTooltipCallback.plugins,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 5,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // 4. Automation Trend Chart (New)
+            if (document.getElementById('automationTrendChart')) {
+                const ctxAutomation = document.getElementById('automationTrendChart').getContext('2d');
+                new Chart(ctxAutomation, {
+                    type: 'bar',
+                    data: {
+                        labels: ['2015', '2020'],
+                        datasets: [{
+                            label: 'Porcentaje de Pruebas Automatizadas',
+                            data: [28, 45],
+                            backgroundColor: [chartColors.lightBlue, chartColors.blue],
+                            borderColor: '#ffffff',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: {
+                            ...defaultTooltipCallback.plugins,
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: '%'
+                                },
+                                max: 50
+                            }
+                        }
+                    }
+                });
+            }
+
+            // 5. DORA Metrics Chart (New)
+            if (document.getElementById('doraChart')) {
+                const ctxDORA = document.getElementById('doraChart').getContext('2d');
+                new Chart(ctxDORA, {
+                    type: 'bar',
+                    data: {
+                        labels: [
+                            ['Frecuencia', 'Despliegue'], 
+                            ['Tiempo Entrega', 'Cambios'], 
+                            ['Tiempo Recup.', '(MTTR)'], 
+                            ['Tasa Fallos', 'en Cambio']
+                        ],
+                        datasets: [
+                            {
+                                label: 'Equipo Élite (Meta)',
+                                data: [90, 10, 10, 5], 
+                                backgroundColor: chartColors.lightBlue,
+                                stack: 'performance'
+                            },
+                            {
+                                label: 'Equipo Bajo Rendimiento (Riesgo)',
+                                data: [30, 80, 50, 20], 
+                                backgroundColor: chartColors.red,
+                                stack: 'performance'
+                            }
+                        ]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        plugins: defaultTooltipCallback.plugins,
+                        scales: {
+                            x: {
+                                display: false
+                            },
+                            y: {
+                                stacked: false
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
